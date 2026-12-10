@@ -20,6 +20,7 @@ Danach <http://localhost:8000> öffnen. Empfohlen werden **Chrome oder Edge** (W
 - Projektdatei speichern/öffnen; fehlende Medien werden per Dateiname wieder verknüpft
 - Formate 16:9, 9:16, 1:1, 4:3, 3:4, 4:5, 21:9, 2:1 in 480p bis 4K, 24 bis 60 fps
 - Hintergrund als Farbe oder unscharfes Video (für Hochformat aus Querformat)
+- Sperrzonen für Instagram Reels, TikTok und YouTube Shorts: markieren in der Vorschau, welche Bereiche Titelzeile, Buttons und Bildunterschrift der App überdecken, zeigen den sicheren Bereich für Text und warnen, wenn Text oder Sticker darin liegen (ein-/ausblenden mit **Z**, nur Vorschau, nicht im Export)
 
 **Zeitleiste**
 - Beliebig viele Video- und Audiospuren; Spuren ausblenden, stummschalten, sperren, umbenennen
@@ -64,6 +65,7 @@ Danach <http://localhost:8000> öffnen. Empfohlen werden **Chrome oder Edge** (W
 | M | Marker |
 | N | Einrasten an/aus |
 | F | Vollbild |
+| Z | Sperrzonen (Reels, TikTok, Shorts) ein/aus |
 | Strg+S / Strg+E | Projektdatei speichern / Exportieren |
 
 Alle Kürzel zeigt das Programm unter **?** an.

@@ -102,6 +102,11 @@
           select('Typ', { color: 'Farbe', blur: 'Unscharfes Video' }, () => P.bgType, (v) => { P.bgType = v; }),
           color('Farbe', () => P.bgColor, (v) => { P.bgColor = v; }),
           slider('Unschärfe', { get: () => P.bgBlur, set: (v) => { P.bgBlur = v; }, min: 0, max: 120, step: 1 })),
+        section('Sperrzonen (Social Media)',
+          select('Plattform', Object.fromEntries(Object.entries(VE.SAFE_ZONES).map(([k, z]) => [k, z.name])), () => ui.safeZone, (v) => { ui.safeZone = v; VE.viewer.savePref('safeZone', v); VE.emit('zonesToggled'); }),
+          check('Sperrzonen anzeigen (Z)', () => ui.showSafeZones, (v) => VE.viewer.toggleSafeZones(v)),
+          check('Bedienelemente der App andeuten', () => ui.safeZoneMock, (v) => { ui.safeZoneMock = v; VE.viewer.savePref('safeZoneMock', v); }),
+          h('p.hint', 'Rot schraffiert: Bereiche, die Titelzeile, Buttons (Like, Kommentar, Teilen, Audio) und Bildunterschrift der App überdecken. Grün: sicherer Bereich für Text. Texte und Sticker in einer Sperrzone werden rot markiert. Die Hilfslinien erscheinen nur in der Vorschau, nicht im Export.')),
         section('Vorschau',
           select('Qualität', { 1: 'Voll', 0.5: 'Halb (schneller)', 0.25: 'Viertel (am schnellsten)' }, () => String(ui.previewQuality), (v) => { ui.previewQuality = +v; VE.viewer.layout(); })),
         section('Info',
@@ -372,6 +377,7 @@
   };
 
   VE.on('select', () => I.render());
+  VE.on('zonesToggled', () => { if (!ui.selected.size) I.render(); });
   VE.on('change', () => I.render());
   VE.on('time', () => { if (!ui.playing) I.refresh(); });
   VE.on('trim', () => I.refresh());

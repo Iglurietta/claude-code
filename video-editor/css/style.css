@@ -276,3 +276,5 @@ body.exporting #stage::after { content: 'Export läuft …'; position: absolute;
   #library, #inspector { display: none; }
   .top-file, #saveState { display: none; }
 }
+#btnZones.alert { color: #ff3355; text-shadow: 0 0 6px rgba(255, 51, 85, .7); }
+#zoneSelect { max-width: 130px; }

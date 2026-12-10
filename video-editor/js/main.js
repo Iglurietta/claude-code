@@ -270,6 +270,7 @@
     if (k === 'l' || k === 'L') return run(() => VE.setTime(ui.playhead + 2));
     if (k === 'k' || k === 'K') return run(VE.pause);
     if (k === 'f' || k === 'F') return run(VE.viewer.fullscreen);
+    if (k === 'z' || k === 'Z') return run(() => VE.viewer.toggleSafeZones());
     if (k === 'Escape') return run(() => VE.select([]));
     if (k === '+' ) return run(() => VE.timeline.setZoom(ui.zoom * 1.25));
     if (k === '-') return run(() => VE.timeline.setZoom(ui.zoom / 1.25));
@@ -282,7 +283,7 @@
     ['S oder Strg+B', 'Teilen am Abspielkopf'], ['Entf', 'Löschen'], ['Umschalt + Entf', 'Löschen & Lücke schließen'],
     ['Strg+C / X / V', 'Kopieren / Ausschneiden / Einfügen'], ['Strg+D', 'Duplizieren'], ['Strg+A', 'Alles auswählen'],
     ['Strg+Z / Strg+Y', 'Rückgängig / Wiederholen'], ['M', 'Marker setzen / entfernen'], ['N', 'Einrasten an/aus'],
-    ['+ / − oder Strg+Mausrad', 'Zeitleiste zoomen'], ['F', 'Vollbild-Vorschau'], ['Strg+S', 'Projektdatei speichern'], ['Strg+E', 'Exportieren'],
+    ['+ / − oder Strg+Mausrad', 'Zeitleiste zoomen'], ['F', 'Vollbild-Vorschau'], ['Z', 'Sperrzonen (Reels, TikTok, Shorts) ein/aus'], ['Strg+S', 'Projektdatei speichern'], ['Strg+E', 'Exportieren'],
     ['Umschalt/Strg + Klick', 'Mehrfachauswahl'], ['Alt beim Ziehen (Vorschau)', 'Einrasten aus'], ['Esc', 'Auswahl aufheben'],
   ];
   const showShortcuts = () => VE.modal({
@@ -298,6 +299,8 @@
     VE.$('#tbMagnet').classList.toggle('active', ui.magnet);
     VE.$('#btnLoop').classList.toggle('active', ui.loop);
     VE.$('#btnGrid').classList.toggle('active', ui.grid);
+    VE.$('#btnZones').classList.toggle('active', ui.showSafeZones);
+    VE.$('#zoneSelect').value = ui.showSafeZones ? ui.safeZone : 'off';
     VE.$('#tbVoice').classList.toggle('rec', ui.recording);
     VE.$('#btnUndo').disabled = !VE.canUndo();
     VE.$('#btnRedo').disabled = !VE.canRedo();
@@ -342,6 +345,10 @@
     const q = h('select', { title: 'Vorschauqualität' }, h('option', { value: 1 }, 'Voll'), h('option', { value: 0.5 }, '1/2'), h('option', { value: 0.25 }, '1/4'));
     q.value = String(ui.previewQuality);
     q.addEventListener('change', () => { ui.previewQuality = +q.value; VE.viewer.layout(); });
+    const zoneSel = h('select#zoneSelect', { title: 'Sperrzonen: Bereiche, die Text und Bedienelemente der App überdecken' },
+      h('option', { value: 'off' }, 'Zonen aus'),
+      ...Object.entries(VE.SAFE_ZONES).map(([k, z]) => h('option', { value: k }, z.name)));
+    zoneSel.addEventListener('change', () => VE.viewer.setSafeZone(zoneSel.value));
     t.append(
       timeEl,
       h('div.tp-center',
@@ -352,6 +359,8 @@
         b('btnEnd', '⏭', 'Zum Ende (Ende)', () => VE.setTime(VE.duration())),
         b('btnLoop', '🔁', 'Wiederholen', () => toggle('loop'))),
       h('div.tp-right', ratio, q,
+        zoneSel,
+        b('btnZones', '▯', 'Sperrzonen ein-/ausblenden (Z)', () => VE.viewer.toggleSafeZones()),
         b('btnGrid', '#', 'Raster & sichere Bereiche', () => { ui.grid = !ui.grid; updateToolbar(); VE.requestRender(); }),
         b('btnSnap', '📷', 'Bild speichern (PNG)', () => VE.viewer.snapshot()),
         b('btnFull', '⛶', 'Vollbild (F)', () => VE.viewer.fullscreen())));
@@ -391,6 +400,8 @@
     VE.on('select', () => { VE.timeline.render(); VE.requestRender(); updateToolbar(); });
     VE.on('time', updateTime);
     VE.on('history', updateToolbar);
+    VE.on('zonesToggled', updateToolbar);
+    VE.on('zones', (n) => { const bz = VE.$('#btnZones'); bz.classList.toggle('alert', n > 0); bz.title = n ? `${n} Text-/Sticker-Clip(s) liegen in einer Sperrzone` : 'Sperrzonen ein-/ausblenden (Z)'; });
     VE.on('recording', () => { updateToolbar(); VE.library.render(); });
     VE.on('playstate', () => { VE.$('#btnPlay').textContent = ui.playing ? '❚❚' : '▶'; VE.requestRender(); });
     VE.on('saving', () => (VE.$('#saveState').textContent = 'Speichert …'));

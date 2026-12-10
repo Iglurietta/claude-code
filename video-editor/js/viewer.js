@@ -57,6 +57,205 @@
   };
   V.drawNow = draw;
 
+
+  /* ---------- platform safe zones (9:16) ----------
+     Areas the platform's own UI covers, as fractions of the frame (reference 1080 × 1920).
+     Values follow the platforms' published guidance, rounded; they shift a little by device. */
+  VE.SAFE_ZONES = {
+    reels: {
+      name: 'Instagram Reels',
+      zones: [
+        { id: 'top', x: 0, y: 0, w: 1, h: 0.12, label: 'Kopfzeile: „Reels“, Kamera' },
+        { id: 'right', x: 0.86, y: 0.44, w: 0.14, h: 0.35, label: 'Like, Kommentar, Teilen, Audio' },
+        { id: 'bottom', x: 0, y: 0.79, w: 1, h: 0.21, label: 'Profil, Bildunterschrift, Audio' },
+      ],
+      icons: ['♥', '💬', '➤', '⋯'], title: 'Reels', side: 0.04,
+    },
+    tiktok: {
+      name: 'TikTok',
+      zones: [
+        { id: 'top', x: 0, y: 0, w: 1, h: 0.08, label: 'Folge ich | Für dich, Suche' },
+        { id: 'right', x: 0.85, y: 0.38, w: 0.15, h: 0.44, label: 'Profil, Like, Kommentar, Teilen' },
+        { id: 'bottom', x: 0, y: 0.82, w: 1, h: 0.18, label: 'Name, Beschreibung, Sound, Navigation' },
+      ],
+      icons: ['♥', '💬', '🔖', '➤'], title: 'Für dich', side: 0.04,
+    },
+    shorts: {
+      name: 'YouTube Shorts',
+      zones: [
+        { id: 'top', x: 0, y: 0, w: 1, h: 0.08, label: 'Suche, Menü' },
+        { id: 'right', x: 0.86, y: 0.42, w: 0.14, h: 0.42, label: 'Like, Dislike, Kommentar, Teilen, Remix' },
+        { id: 'bottom', x: 0, y: 0.84, w: 1, h: 0.16, label: 'Kanal, Titel, Abonnieren' },
+      ],
+      icons: ['👍', '👎', '💬', '➤'], title: 'Shorts', side: 0.04,
+    },
+  };
+  let lastConflicts = 0;
+  const loadPref = (k, d) => { try { const v = localStorage.getItem('cutstudio.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+  V.savePref = (k, v) => { try { localStorage.setItem('cutstudio.' + k, JSON.stringify(v)); } catch { /* storage unavailable */ } };
+  ui.safeZone = loadPref('safeZone', 'reels');        // platform preset
+  ui.showSafeZones = loadPref('showSafeZones', false); // on / off
+  ui.safeZoneMock = loadPref('safeZoneMock', true);    // draw a mock of the app's buttons and text
+
+  /* clips whose box reaches into a blocked zone (only text and stickers: those must stay readable) */
+  V.zoneConflicts = () => {
+    const Z = VE.SAFE_ZONES[ui.safeZone];
+    if (!ui.showSafeZones || !Z) return [];
+    const P = S.project, out = [];
+    for (const g of geo) {
+      const c = VE.clip(g.id);
+      if (!c || (c.type !== 'text' && c.type !== 'sticker')) continue;
+      const a = VE.rad(g.rot), cw = Math.abs(Math.cos(a)), sw = Math.abs(Math.sin(a));
+      const hw = (g.w * cw + g.h * sw) / 2, hh = (g.w * sw + g.h * cw) / 2;
+      const box = { x0: (g.cx - hw) / P.width, x1: (g.cx + hw) / P.width, y0: (g.cy - hh) / P.height, y1: (g.cy + hh) / P.height };
+      const hit = Z.zones.filter((z) => box.x0 < z.x + z.w && box.x1 > z.x && box.y0 < z.y + z.h && box.y1 > z.y);
+      if (hit.length) out.push({ g, c, zones: hit });
+    }
+    return out;
+  };
+
+  const drawSafeZones = () => {
+    const Z = VE.SAFE_ZONES[ui.safeZone];
+    if (!ui.showSafeZones || !Z) {
+      if (lastConflicts) { lastConflicts = 0; VE.emit('zones', 0); }
+      return;
+    }
+    const W = ov.width, H = ov.height, dpr = window.devicePixelRatio || 1;
+    const conflicts = V.zoneConflicts();
+    const hot = new Set(conflicts.flatMap((x) => x.zones.map((z) => z.id)));
+    const fs = Math.max(9, Math.round(Math.min(W, H * 0.5625) * 0.028));
+    // hatch pattern for blocked areas
+    const pc = VE.canvas('zone_hatch', 12 * dpr, 12 * dpr), px = pc.getContext('2d');
+    px.clearRect(0, 0, pc.width, pc.height);
+    px.strokeStyle = 'rgba(255,70,100,0.35)'; px.lineWidth = 2 * dpr;
+    px.beginPath(); px.moveTo(0, pc.height); px.lineTo(pc.width, 0); px.stroke();
+    const hatch = octx.createPattern(pc, 'repeat');
+    octx.save();
+    for (const z of Z.zones) {
+      const x = z.x * W, y = z.y * H, w = z.w * W, h = z.h * H;
+      octx.fillStyle = hot.has(z.id) ? 'rgba(255,40,70,0.32)' : 'rgba(255,40,70,0.14)';
+      octx.fillRect(x, y, w, h);
+      octx.fillStyle = hatch; octx.fillRect(x, y, w, h);
+      octx.setLineDash([5 * dpr, 4 * dpr]);
+      octx.strokeStyle = hot.has(z.id) ? '#ff3355' : 'rgba(255,80,110,0.85)';
+      octx.lineWidth = (hot.has(z.id) ? 2 : 1.2) * dpr;
+      octx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      octx.setLineDash([]);
+      // label
+      octx.font = `600 ${fs}px system-ui, sans-serif`;
+      octx.textBaseline = 'top';
+      // the button column is narrow: one short label above it, full description in the inspector
+      const lines = [z.id === 'right' ? 'Buttons' : z.label];
+      const pad = fs * 0.35;
+      lines.forEach((ln, i) => {
+        const tw = octx.measureText(ln).width;
+        let lx = z.id === 'right' ? x + w - tw - pad * 2 - 2 * dpr : x + pad;
+        let ly = z.id === 'bottom' ? y + h - (lines.length - i) * (fs + pad * 2) - pad : y + pad + i * (fs + pad * 2);
+        if (z.id === 'right') ly = y - (lines.length - i) * (fs + pad * 2) - pad; // stacked above the button column
+        lx = Math.max(2, lx); ly = Math.max(2, ly);
+        octx.fillStyle = 'rgba(20,0,6,0.72)';
+        octx.fillRect(lx, ly, tw + pad * 2, fs + pad * 1.6);
+        octx.fillStyle = '#ffd7de';
+        octx.fillText(ln, lx + pad, ly + pad * 0.8);
+      });
+    }
+    // safe area outline
+    const top = Math.max(...Z.zones.filter((z) => z.id === 'top').map((z) => z.y + z.h)) * H;
+    const bottom = Math.min(...Z.zones.filter((z) => z.id === 'bottom').map((z) => z.y)) * H;
+    const right = Math.min(...Z.zones.filter((z) => z.id === 'right').map((z) => z.x)) * W;
+    const left = Z.side * W;
+    octx.setLineDash([8 * dpr, 5 * dpr]);
+    octx.strokeStyle = 'rgba(80,255,170,0.9)'; octx.lineWidth = 1.5 * dpr;
+    octx.strokeRect(left, top, right - left, bottom - top);
+    octx.setLineDash([]);
+    octx.font = `600 ${fs}px system-ui, sans-serif`;
+    octx.fillStyle = 'rgba(0,30,15,0.7)';
+    const st = 'Sicherer Bereich für Text';
+    octx.fillRect(left + 3 * dpr, top + 3 * dpr, octx.measureText(st).width + fs * 0.7, fs * 1.5);
+    octx.fillStyle = '#8affc8';
+    octx.fillText(st, left + 3 * dpr + fs * 0.35, top + 3 * dpr + fs * 0.25);
+
+    // mock of the app's own buttons and text
+    if (ui.safeZoneMock) {
+      octx.globalAlpha = 0.85;
+      octx.fillStyle = '#fff';
+      octx.shadowColor = 'rgba(0,0,0,0.6)'; octx.shadowBlur = 4 * dpr;
+      octx.textBaseline = 'middle';
+      const zt = Z.zones.find((z) => z.id === 'top');
+      octx.font = `700 ${fs * 1.5}px system-ui, sans-serif`;
+      octx.textAlign = Z === VE.SAFE_ZONES.reels ? 'left' : 'center';
+      octx.fillText(Z.title, Z === VE.SAFE_ZONES.reels ? W * 0.05 : W / 2, zt.h * H * 0.55);
+      octx.textAlign = 'right';
+      octx.fillText(Z === VE.SAFE_ZONES.reels ? '📷' : '⌕', W * 0.95, zt.h * H * 0.55);
+      const zr = Z.zones.find((z) => z.id === 'right');
+      const cx = (zr.x + zr.w / 2) * W, step = (zr.h * H) / Z.icons.length;
+      octx.textAlign = 'center';
+      Z.icons.forEach((ic, i) => {
+        const cy = zr.y * H + step * (i + 0.45);
+        octx.font = `${fs * 2}px system-ui, sans-serif`;
+        octx.fillText(ic, cx, cy);
+        octx.font = `600 ${fs * 0.85}px system-ui, sans-serif`;
+        octx.fillText(['12,4K', '318', '1.024', ''][i] || '', cx, cy + fs * 1.6);
+      });
+      const zb = Z.zones.find((z) => z.id === 'bottom');
+      const by = zb.y * H + fs * 1.4, ax = W * 0.05;
+      octx.beginPath(); octx.arc(ax + fs * 1.1, by + fs * 0.6, fs * 1.1, 0, Math.PI * 2); octx.fill();
+      octx.textAlign = 'left';
+      octx.font = `700 ${fs * 1.1}px system-ui, sans-serif`;
+      octx.fillText('deinkanal  · Folgen', ax + fs * 2.8, by + fs * 0.6);
+      octx.shadowBlur = 0;
+      octx.globalAlpha = 0.55;
+      octx.fillRect(ax, by + fs * 2.4, W * 0.62, fs * 0.7);
+      octx.fillRect(ax, by + fs * 3.6, W * 0.44, fs * 0.7);
+      octx.globalAlpha = 0.85;
+      octx.font = `${fs}px system-ui, sans-serif`;
+      octx.fillText('♪ Originalton – deinkanal', ax, by + fs * 5.4);
+      octx.globalAlpha = 1;
+      octx.textAlign = 'left';
+    }
+    // warn about text/stickers inside blocked zones
+    const k = toOv();
+    for (const { g } of conflicts) {
+      octx.save();
+      octx.translate(g.cx * k, g.cy * k);
+      octx.rotate(VE.rad(g.rot));
+      octx.strokeStyle = '#ff3355'; octx.lineWidth = 2.5 * dpr; octx.setLineDash([6 * dpr, 4 * dpr]);
+      octx.strokeRect((-g.w * k) / 2, (-g.h * k) / 2, g.w * k, g.h * k);
+      octx.restore();
+      const lbl = '⚠ Text in Sperrzone';
+      octx.font = `700 ${fs}px system-ui, sans-serif`;
+      octx.textBaseline = 'top';
+      const tw = octx.measureText(lbl).width;
+      const lx = VE.clamp(g.cx * k - tw / 2, 2, W - tw - fs), ly = VE.clamp((g.cy - g.h / 2) * k - fs * 1.8, 2, H - fs * 2);
+      octx.fillStyle = '#ff3355'; octx.fillRect(lx - fs * 0.4, ly, tw + fs * 0.8, fs * 1.5);
+      octx.fillStyle = '#fff'; octx.fillText(lbl, lx, ly + fs * 0.25);
+    }
+    // the zones only make sense in portrait
+    if (Math.abs(S.project.width / S.project.height - 9 / 16) > 0.02) {
+      const msg = 'Sperrzonen gelten für 9:16 – Format im Projekt auf 9:16 stellen';
+      octx.font = `600 ${fs}px system-ui, sans-serif`;
+      const tw = octx.measureText(msg).width;
+      octx.fillStyle = 'rgba(0,0,0,0.75)'; octx.fillRect(W / 2 - tw / 2 - fs * 0.5, H / 2 - fs, tw + fs, fs * 2);
+      octx.fillStyle = '#f5c542'; octx.textBaseline = 'middle'; octx.textAlign = 'center';
+      octx.fillText(msg, W / 2, H / 2); octx.textAlign = 'left';
+    }
+    octx.restore();
+    if (conflicts.length !== lastConflicts) { lastConflicts = conflicts.length; VE.emit('zones', lastConflicts); }
+  };
+
+  V.toggleSafeZones = (on = !ui.showSafeZones) => {
+    ui.showSafeZones = on;
+    V.savePref('showSafeZones', on);
+    VE.emit('zonesToggled');
+    VE.requestRender();
+  };
+  V.setSafeZone = (id) => {
+    if (id === 'off') return V.toggleSafeZones(false);
+    ui.safeZone = id;
+    V.savePref('safeZone', id);
+    V.toggleSafeZones(true);
+  };
+
   /* ---------- overlay ---------- */
   const toOv = () => ov.width / S.project.width;
   const drawOverlay = () => {
@@ -78,6 +277,7 @@
       if (guides.v) { octx.beginPath(); octx.moveTo(ov.width / 2, 0); octx.lineTo(ov.width / 2, ov.height); octx.stroke(); }
       if (guides.h) { octx.beginPath(); octx.moveTo(0, ov.height / 2); octx.lineTo(ov.width, ov.height / 2); octx.stroke(); }
     }
+    drawSafeZones();
     if (ui.playing) return;
     const dpr = window.devicePixelRatio || 1;
     for (const g of geo) {
