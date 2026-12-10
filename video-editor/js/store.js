@@ -30,6 +30,7 @@
     content: 'Text eingeben', font: 'Arial', size: 96, color: '#ffffff', bold: true, italic: false, underline: false,
     align: 'center', stroke: '#000000', strokeWidth: 0, bg: '#000000', bgOpacity: 0, shadow: true,
     shadowColor: '#000000', lineHeight: 1.2, letterSpacing: 0, upper: false, radius: 0.25,
+    weight: 0, accent: '',
   });
 
   VE.clipDefaults = () => ({

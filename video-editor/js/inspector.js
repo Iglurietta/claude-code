@@ -57,7 +57,14 @@
     i.value = get();
     i.addEventListener('input', () => { set(i.value); live(); });
     i.addEventListener('change', commit);
-    return row(label, i);
+    const brand = VE.brand ? VE.brand.colors() : [];
+    if (!brand.length) return row(label, i);
+    const sw = h('div.brand-swatches', brand.map((c) => h('button.sw', {
+      style: { background: c.hex }, title: `${c.name} ${c.hex} – ${c.use}`,
+      onclick: () => { set(c.hex); i.value = c.hex; live(); commit(); },
+    })));
+    refreshers.push(() => { if (document.activeElement !== i) i.value = get(); });
+    return h('div', row(label, i), sw);
   };
   const check = (label, get, set) => {
     const i = h('input', { type: 'checkbox' });
@@ -345,20 +352,28 @@
     return out;
   };
 
-  const FONTS = ['Arial', 'Helvetica', 'Verdana', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New', 'Impact', 'Comic Sans MS', 'Palatino', 'Garamond', 'Brush Script MT', 'system-ui', 'monospace', 'serif', 'cursive', 'fantasy'];
+  const BASE_FONTS = ['Arial', 'Helvetica', 'Verdana', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New', 'Impact', 'Comic Sans MS', 'Palatino', 'Garamond', 'Brush Script MT', 'system-ui', 'monospace', 'serif', 'cursive', 'fantasy'];
+  const WEIGHTS = { 0: 'Automatisch (B)', 300: 'Light 300', 400: 'Regular 400', 500: 'Medium 500', 600: 'Semibold 600', 700: 'Bold 700', 800: 'Extrabold 800', 900: 'Black 900' };
   const textTab = (c) => {
     const T = c.text;
     const ta = h('textarea', { rows: 3, value: T.content });
     ta.addEventListener('input', () => { T.content = ta.value; live(); VE.timeline.render(); });
     ta.addEventListener('change', commit);
-    const tog = (k, l, title) => h('button.tog' + (T[k] ? '.active' : ''), { title, onclick: () => { T[k] = !T[k]; live(); commit(); I.render(); } }, l);
+    const tog = (k, l, title) => h('button.tog' + ((k === 'bold' ? (T.weight ? T.weight >= 600 : T.bold) : T[k]) ? '.active' : ''), { title, onclick: () => {
+      if (k === 'bold' && T.weight) { T.bold = T.weight < 600; T.weight = 0; } else T[k] = !T[k];
+      live(); commit(); I.render();
+    } }, l);
+    const brandFonts = VE.brand ? VE.brand.FONTS : [];
+    const fonts = { ...Object.fromEntries(brandFonts.map((f) => [f, f + ' (Marke)'])), ...Object.fromEntries(BASE_FONTS.map((f) => [f, f])) };
+    if (!(T.font in fonts)) fonts[T.font] = T.font;
     return [
       section('Inhalt', ta,
         h('div.insp-btns',
           tog('bold', 'B', 'Fett'), tog('italic', 'I', 'Kursiv'), tog('underline', 'U', 'Unterstrichen'), tog('upper', 'AA', 'Großbuchstaben'),
           ...[['left', '⯇'], ['center', '≡'], ['right', '⯈']].map(([k, l]) => h('button.tog' + (T.align === k ? '.active' : ''), { onclick: () => { T.align = k; live(); commit(); I.render(); } }, l)))),
       section('Schrift',
-        select('Schriftart', Object.fromEntries(FONTS.map((f) => [f, f])), () => T.font, (v) => { T.font = v; }),
+        select('Schriftart', fonts, () => T.font, (v) => { T.font = v; }),
+        select('Stärke', WEIGHTS, () => String(T.weight || 0), (v) => { T.weight = +v; I.render(); }),
         slider('Größe', { get: () => T.size, set: (v) => { T.size = v; }, min: 8, max: 400, step: 1, def: 96 }),
         color('Farbe', () => T.color, (v) => { T.color = v; }),
         slider('Zeichenabstand', { get: () => T.letterSpacing, set: (v) => { T.letterSpacing = v; }, min: -10, max: 60, step: 0.5, def: 0 }),
@@ -370,6 +385,9 @@
         color('Farbe', () => T.bg, (v) => { T.bg = v; }),
         slider('Deckkraft', { get: () => T.bgOpacity, set: (v) => { T.bgOpacity = v; }, min: 0, max: 1, step: 0.01, def: 0 }),
         slider('Rundung', { get: () => T.radius, set: (v) => { T.radius = v; }, min: 0, max: 1, step: 0.01, def: 0.25 })),
+      section('Akzentstrich',
+        check('Schräger Strich (−6°) vor der ersten Zeile', () => !!T.accent, (v) => { T.accent = v ? (VE.brand && VE.brand.kit() ? VE.brand.kit().colors[0].hex : '#d69900') : ''; I.render(); }),
+        T.accent ? color('Farbe', () => T.accent, (v) => { T.accent = v; }) : null),
       section('Schatten',
         check('Schatten', () => T.shadow, (v) => { T.shadow = v; }),
         color('Farbe', () => T.shadowColor || '#000000', (v) => { T.shadowColor = v; })),

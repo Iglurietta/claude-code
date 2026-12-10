@@ -21,6 +21,13 @@ Danach <http://localhost:8000> öffnen. Empfohlen werden **Chrome oder Edge** (W
 - Formate 16:9, 9:16, 1:1, 4:3, 3:4, 4:5, 21:9, 2:1 in 480p bis 4K, 24 bis 60 fps
 - Hintergrund als Farbe oder unscharfes Video (für Hochformat aus Querformat)
 - Sperrzonen für Instagram Reels, TikTok und YouTube Shorts: markieren in der Vorschau, welche Bereiche Titelzeile, Buttons und Bildunterschrift der App überdecken, zeigen den sicheren Bereich für Text und warnen, wenn Text oder Sticker darin liegen (ein-/ausblenden mit **Z**, nur Vorschau, nicht im Export)
+- Markenkit **HUND SCHWEIZ – CD 2027** (Tab «Marke»), übernommen aus dem Design-System «HUND SCHWEIZ – CD 2027»:
+  - Markenfarben (Gold, Night, Sand, Paper …) als Farbflächen und als Farbmuster unter jedem Farbfeld
+  - Schriften Schibsted Grotesk, Inter und Newsreader (mitgeliefert, funktionieren auch ohne Internet und im Export), mit Schriftstärke 300–900
+  - Textstile: Video-Titel, Titel auf Gold, Unterzeile, Kicker mit −6°-Akzentstrich, Untertitel, Zitat, Sticker «Neu!», Button
+  - Vorlagen: Intro (Gold wischt ein, Logo), Titelkarte, Bauchbinde (Name auf Gold, Funktion auf Night), Outro (Night, Logo, hundschweiz.ch). Sie passen sich an 16:9 und 9:16 an und halten die Schutzabstände ein
+  - Logos (Farbe, Weiss, Schwarz) einmal hochladen; sie werden im Browser gespeichert. Vorlagen wählen automatisch die passende Version
+  - Sperrzonen-Vorgabe «HUND SCHWEIZ CD (Reels)»: Text zwischen y = 250 und y = 1600, rechts 140 px frei
 
 **Zeitleiste**
 - Beliebig viele Video- und Audiospuren; Spuren ausblenden, stummschalten, sperren, umbenennen
@@ -88,7 +95,9 @@ Alle Kürzel zeigt das Programm unter **?** an.
 | `js/playback.js` | Wiedergabe, Web-Audio-Graph, Audioeffekte, Offline-Mixdown |
 | `js/timeline.js` | Zeitleiste mit Drag & Drop, Trimmen, Einrasten, Kontextmenü |
 | `js/viewer.js` | Vorschau mit Transformations-Griffen |
+| `js/brand.js` | Markenkit: Farben, Schriften, Textstile, Logos, Vorlagen |
 | `js/inspector.js` | Eigenschaften-Panel |
+| `fonts/` | Markenschriften (SIL Open Font License, Lizenztexte im Ordner) |
 | `js/library.js` | Bibliothek: Medien, Audio, Text, Sticker, Effekte, Übergänge, Filter |
 | `js/export.js` | WebCodecs-Export, WebM-Muxer, MediaRecorder-Ersatz |
 | `js/captions.js` | Untertitel (Whisper, SRT) |

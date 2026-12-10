@@ -1,3 +1,8 @@
+/* brand fonts, bundled (SIL Open Font License, see fonts/) */
+@font-face { font-family: "Schibsted Grotesk"; src: url(../fonts/SchibstedGrotesk.woff2) format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(../fonts/Inter.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url(../fonts/Newsreader-Italic.woff2) format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+
 :root {
   --bg: #0f1115;
   --panel: #171a21;
@@ -278,3 +283,34 @@ body.exporting #stage::after { content: 'Export läuft …'; position: absolute;
 }
 #btnZones.alert { color: #ff3355; text-shadow: 0 0 6px rgba(255, 51, 85, .7); }
 #zoneSelect { max-width: 130px; }
+
+/* ---------- brand kit ---------- */
+.brand-kit-sel select { width: 100%; }
+.brand-claim { margin: 6px 0 2px; font: 800 15px/1.15 "Schibsted Grotesk", sans-serif; letter-spacing: -.01em; }
+.brand-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
+.brand-color { display: flex; flex-direction: column; align-items: stretch; padding: 4px; text-align: left; gap: 2px; }
+.brand-color .bc-sw { height: 30px; border-radius: 4px; border: 1px solid rgba(255,255,255,.12); }
+.brand-color .bc-name { font-weight: 600; font-size: 11px; }
+.brand-color .bc-hex { color: var(--muted); font-size: 10px; font-family: ui-monospace, monospace; }
+.brand-fonts { display: flex; flex-direction: column; gap: 6px; }
+.brand-font { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.brand-font .bf-sample { font-size: 20px; line-height: 1.1; margin-bottom: 4px; color: #fff; }
+.brand-font .bf-meta { font-size: 11px; }
+.brand-styles .bs-prev { display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 4px; overflow: hidden; font-size: 15px; padding: 0 4px; }
+.brand-style { display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+.brand-style small { color: var(--muted); }
+.bs-stroke { display: inline-block; width: 14px; height: 3px; transform: rotate(-6deg); margin-right: 5px; vertical-align: middle; }
+.brand-tpl { cursor: pointer; }
+.brand-tpl .li-name { white-space: normal; line-height: 1.25; }
+.brand-logos { display: flex; flex-direction: column; gap: 6px; }
+.brand-logo { display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto auto; gap: 4px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.brand-logo .bl-prev { grid-row: span 2; height: 48px; border-radius: 4px; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.brand-logo .bl-prev img { max-width: 100%; max-height: 100%; }
+.brand-logo .bl-meta { display: flex; flex-direction: column; font-size: 12px; }
+.brand-logo .bl-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.brand-logo .bl-btns button { padding: 2px 8px; font-size: 11px; }
+.brand-rules { margin: 4px 0 8px; padding-left: 18px; color: var(--muted); font-size: 12px; }
+.brand-rules li { margin-bottom: 4px; }
+.brand-swatches { display: flex; flex-wrap: wrap; gap: 3px; margin: -2px 0 6px; justify-content: flex-end; }
+.brand-swatches .sw { width: 16px; height: 16px; padding: 0; border-radius: 3px; border: 1px solid rgba(255,255,255,.18); }
+.brand-swatches .sw:hover { transform: scale(1.15); border-color: #fff; }

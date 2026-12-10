@@ -7,7 +7,7 @@
 
   const TABS = [
     ['media', '🎬', 'Medien'], ['audio', '♪', 'Audio'], ['text', 'T', 'Text'], ['sticker', '☺', 'Sticker'],
-    ['effects', '✦', 'Effekte'], ['transitions', '⧖', 'Übergänge'], ['filters', '◐', 'Filter'],
+    ['brand', '🏷', 'Marke'], ['effects', '✦', 'Effekte'], ['transitions', '⧖', 'Übergänge'], ['filters', '◐', 'Filter'],
   ];
 
   L.TEXT_PRESETS = [
@@ -49,7 +49,7 @@
   L.render = () => {
     if (!content) return;
     content.innerHTML = '';
-    ({ media: mediaTab, audio: audioTab, text: textTab, sticker: stickerTab, effects: effectsTab, transitions: transTab, filters: filterTab })[ui.libTab]();
+    ({ brand: () => VE.brand.renderTab(content), media: mediaTab, audio: audioTab, text: textTab, sticker: stickerTab, effects: effectsTab, transitions: transTab, filters: filterTab })[ui.libTab]();
   };
   VE.on('media', () => { if (ui.libTab === 'media' || ui.libTab === 'audio') L.render(); });
   VE.on('restore', () => L.render());
@@ -61,6 +61,7 @@
   /* add any library item to the timeline */
   L.addItem = async (d, at = ui.playhead, trackId = null) => {
     let c = null;
+    if (d.kind === 'brandStyle') return VE.brand.addStyle(d.id, at);
     if (d.kind === 'media') { c = VE.addMediaToTimeline(d.id, at, trackId, false); }
     else if (d.kind === 'text') {
       const p = L.TEXT_PRESETS[d.preset] || L.TEXT_PRESETS[0];

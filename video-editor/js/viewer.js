@@ -71,6 +71,15 @@
       ],
       icons: ['♥', '💬', '➤', '⋯'], title: 'Reels', side: 0.04,
     },
+    'hs-reels': {
+      name: 'HUND SCHWEIZ CD (Reels)',
+      zones: [
+        { id: 'top', x: 0, y: 0, w: 1, h: 250 / 1920, label: 'Über y = 250: kein Text (Kopfzeile)' },
+        { id: 'right', x: 1 - 140 / 1080, y: 250 / 1920, w: 140 / 1080, h: 1350 / 1920, label: 'Rechts 140 px frei: Buttons' },
+        { id: 'bottom', x: 0, y: 1600 / 1920, w: 1, h: 320 / 1920, label: 'Unter y = 1600: kein Text (Profil, Text)' },
+      ],
+      icons: ['♥', '💬', '➤', '⋯'], title: 'Reels', side: 0.04,
+    },
     tiktok: {
       name: 'TikTok',
       zones: [

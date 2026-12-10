@@ -104,14 +104,15 @@
     return cv;
   };
 
-  const fontStr = (T, px) => `${T.italic ? 'italic ' : ''}${T.bold ? 'bold ' : ''}${px}px ${/[\s,]/.test(T.font) && !T.font.includes(',') ? `"${T.font}"` : T.font}`;
+  const fontStr = (T, px) => `${T.italic ? 'italic ' : ''}${T.weight ? T.weight + ' ' : T.bold ? 'bold ' : ''}${px}px ${/[\s,]/.test(T.font) && !T.font.includes(',') ? `"${T.font}"` : T.font}`;
+  R.fontStr = fontStr;
   /* renders text at pixel scale; returns canvas + logical size */
   R.renderText = (c, pxScale, frac = 1) => {
     const T = c.text;
     pxScale = Math.max(0.05, Math.round(pxScale * 40) / 40);
     const content = (T.upper ? T.content.toUpperCase() : T.content) || ' ';
     const shown = frac >= 1 ? content : content.slice(0, Math.round(content.length * frac));
-    const key = JSON.stringify(T) + pxScale + '|' + shown.length;
+    const key = JSON.stringify(T) + pxScale + '|' + shown.length + '|' + (R.fontEpoch || 0);
     const cv = VE.canvasGet('txt_' + c.id);
     if (cv._key === key) return { img: cv, w: cv.width / pxScale, h: cv.height / pxScale };
     const fpx = T.size * pxScale;
@@ -123,7 +124,9 @@
     const lh = fpx * T.lineHeight;
     const sw = T.strokeWidth * pxScale;
     const pad = (T.bgOpacity > 0 ? fpx * 0.35 : fpx * 0.12) + sw + (T.shadow ? fpx * 0.1 : 0);
-    const W = Math.ceil(Math.max(...widths) + pad * 2), H = Math.ceil(lines.length * lh + pad * 2);
+    // brand accent stroke (−6°) in front of the first line
+    const acc = T.accent ? fpx * 2.1 : 0;
+    const W = Math.ceil(Math.max(...widths) + pad * 2 + acc), H = Math.ceil(lines.length * lh + pad * 2);
     VE.canvas('txt_' + c.id, W, H);
     const x = cv.getContext('2d');
     x.clearRect(0, 0, W, H);
@@ -139,12 +142,20 @@
     x.textBaseline = 'middle';
     x.textAlign = T.align;
     x.lineJoin = 'round';
+    if (acc) {
+      x.save();
+      x.translate(pad + fpx * 0.8, pad + lh / 2);
+      x.rotate(VE.rad(-6));
+      x.fillStyle = T.accent;
+      x.fillRect(-fpx * 0.8, -Math.max(1, fpx * 0.21), fpx * 1.6, Math.max(2, fpx * 0.42));
+      x.restore();
+    }
     let shownLeft = shown.length;
     lines.forEach((l, i) => {
       const part = l.slice(0, Math.max(0, shownLeft));
       shownLeft -= l.length + 1;
       if (!part) return;
-      const tx = T.align === 'left' ? pad : T.align === 'right' ? W - pad : W / 2;
+      const tx = T.align === 'left' ? pad + acc : T.align === 'right' ? W - pad : acc + (W - acc) / 2;
       const ty = pad + lh * i + lh / 2;
       if (T.shadow) { x.shadowColor = VE.rgba(T.shadowColor || '#000', 0.65); x.shadowBlur = fpx * 0.12; x.shadowOffsetY = fpx * 0.04; }
       if (sw > 0) { x.strokeStyle = T.stroke; x.lineWidth = sw * 2; x.strokeText(part, tx, ty); x.shadowColor = 'transparent'; }
