@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CutStudio – Videoschnitt im Browser</title>
+  <meta name="claude:search" content="Ein Videoschnittprogramm im Browser, ähnlich wie CapCut: Videos, Bilder und Audio importieren, auf einer Mehrspur-Zeitleiste schneiden, teilen und trimmen. Mit Texten, Stickern, Filtern, Effekten, Übergängen, Keyframes, Green Screen, Masken, Tempo, Untertiteln und Export als MP4 oder WebM. Dunkle Arbeitsfläche mit Vorschau, Medienbibliothek, Eigenschaften und Zeitleiste.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand"><span class="logo">✂</span> CutStudio</div>
+      <div class="top-file">
+        <button id="btnNew" title="Neues Projekt">Neu</button>
+        <button id="btnOpen" title="Projektdatei öffnen">Öffnen</button>
+        <button id="btnSave" title="Projektdatei speichern (Strg+S)">Speichern</button>
+      </div>
+      <input id="projectName" class="project-name" aria-label="Projektname" spellcheck="false">
+      <div class="top-actions">
+        <span id="saveState" class="muted"></span>
+        <button id="btnUndo" class="icon-btn" title="Rückgängig (Strg+Z)">↶</button>
+        <button id="btnRedo" class="icon-btn" title="Wiederholen (Strg+Y)">↷</button>
+        <button id="btnShortcuts" class="icon-btn" title="Tastenkürzel (?)">?</button>
+        <button id="btnExport" class="primary" title="Exportieren (Strg+E)">⬇ Exportieren</button>
+      </div>
+    </header>
+
+    <main id="workspace">
+      <aside id="library">
+        <nav id="libTabs"></nav>
+        <section id="libContent"></section>
+      </aside>
+
+      <section id="viewer">
+        <div id="stage">
+          <div id="canvasWrap">
+            <canvas id="preview"></canvas>
+            <canvas id="overlay"></canvas>
+          </div>
+        </div>
+        <div id="transport"></div>
+      </section>
+
+      <aside id="inspector"></aside>
+    </main>
+
+    <div id="resizer" title="Ziehen, um die Höhe der Zeitleiste zu ändern"></div>
+    <section id="timelinePanel">
+      <div id="toolbar"></div>
+      <div id="timeline"></div>
+    </section>
+  </div>
+
+  <input type="file" id="fileInput" multiple accept="video/*,audio/*,image/*" hidden>
+  <input type="file" id="projectInput" accept=".json,.cutproj" hidden>
+  <input type="file" id="srtInput" accept=".srt,.vtt" hidden>
+  <div id="modalRoot"></div>
+  <div id="toast"></div>
+  <div id="ctxMenu"></div>
+
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/playback.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/captions.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
